@@ -1,0 +1,14 @@
+# Secrets : ne doivent jamais être versionnés (EX-11)
+*.env
+.env*
+*.key
+*.pem
+*.password
+secrets/
+
+# Dépendances et artefacts reconstruits
+node_modules/
+
+# État d'exécution : pas du code
+*.log
+backups/
