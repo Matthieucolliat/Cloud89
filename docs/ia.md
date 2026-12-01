@@ -10,7 +10,7 @@ je vérifiais le résultat et je remontais les erreurs.
 |---|---|---|
 | Architecture (front PaaS, back CaaS, base PaaS, S3 partagé, plan de contrôle et endpoint) | moi, d'après le schéma vu en cours | moi |
 | Choix des briques (NGINX en front, Caddy en répartiteur unique, base en PaaS, HTTPS pour le S3, sauvegarde et journalisation des bases) | moi | moi |
-| Hôte (Hyper-V, VM Ubuntu Server, dimensionnement) | avec l'IA (recommandations) | moi : création, installation, diagnostic du crash OOM de la première installation |
+| Hôte (Hyper-V, VM Ubuntu Server, dimensionnement) | moi (l'IA m'a aidé pour l'allocation des ressources) | moi : création, installation, diagnostic du crash OOM de la première installation |
 | Nomenclature | proposée par l'IA, validée par moi | moi |
 | Sécurité réseau (plan d'adressage, réseaux internes, blocage du pivot par Caddy) | avec l'IA | moi : mise en place, test des flux (22 conformes sur 22) |
 | Endpoint SSH | moi pour le besoin (endpoint vu en cours) ; l'IA a proposé SSH et `ForceCommand` | moi : déploiement, tests de refus (shell, tunnel, clé d'un autre tenant), repérage du problème du `--as` |
