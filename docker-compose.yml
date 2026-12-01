@@ -1,0 +1,88 @@
+name: cloud89
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: cloud89-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/cloud89/routes:/etc/caddy/routes:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - front
+      - storage
+      - paas
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 256m
+    pids_limit: 200
+
+  garage:
+    image: dxflrs/garage:v2.5.0
+    container_name: cloud89-garage
+    restart: unless-stopped
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - /srv/cloud89/secrets/garage_rpc_secret:/run/secrets/garage_rpc_secret:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    networks:
+      - storage
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 512m
+    pids_limit: 200
+
+  paas-front:
+    image: nginx:stable-alpine
+    container_name: cloud89-paas-front
+    restart: unless-stopped
+    user: "101:101"
+    entrypoint: ["nginx", "-e", "stderr", "-g", "daemon off;"]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /srv/cloud89/www:/srv/www:ro
+    networks:
+      - paas
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 100
+
+networks:
+  front:
+    ipam:
+      config:
+        - subnet: 10.89.0.0/24
+  storage:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.1.0/24
+  paas:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.2.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:
+  garage_meta:
+  garage_data:
