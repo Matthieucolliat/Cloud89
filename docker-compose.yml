@@ -2,7 +2,7 @@ name: cloud89
 
 services:
   caddy:
-    image: caddy:2
+    image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     container_name: cloud89-caddy
     restart: unless-stopped
     ports:
@@ -28,7 +28,7 @@ services:
     pids_limit: 200
 
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
     container_name: cloud89-garage
     restart: unless-stopped
     volumes:
@@ -46,7 +46,7 @@ services:
     pids_limit: 200
 
   paas-front:
-    image: nginx:stable-alpine
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
     container_name: cloud89-paas-front
     restart: unless-stopped
     user: "101:101"

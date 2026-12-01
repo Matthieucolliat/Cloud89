@@ -1,0 +1,6 @@
+# Version naïve, uniquement pour la comparaison de l'EX-11 : à ne pas déployer
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN npm install
+CMD ["node", "server.js"]

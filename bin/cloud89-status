@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# cloud89-status — état de la plateforme en un coup d'œil (premier réflexe en cas d'incident)
+set -uo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+ok()  { printf '  \e[32mOK\e[0m  %s\n' "$1"; }
+ko()  { printf '  \e[31mKO\e[0m  %s\n' "$1"; }
+try() { local d="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else ko "$d"; fi; }
+code(){ curl -s -o /dev/null -m 5 -w '%{http_code}' "$1"; }
+
+echo "== Socle =="
+for c in cloud89-caddy cloud89-garage cloud89-paas-front; do
+  try "$c en marche" test "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = true
+done
+try "Caddy branché sur les réseaux des tenants" bash -c \
+  '[ "$(docker inspect -f "{{len .NetworkSettings.Networks}}" cloud89-caddy)" -ge 5 ]'
+
+echo "== Tenants =="
+for t in $(docker network ls --filter label=cloud89.tenant --format '{{.Name}}' | sed 's/^cloud89-//'); do
+  for c in $(docker ps -a --filter label=cloud89.tenant="$t" --format '{{.Names}}'); do
+    try "$c ($(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$c" | xargs))" \
+      test "$(docker inspect -f '{{.State.Running}}' "$c")" = true
+  done
+  try "https://$t.cloud89.localhost/ui/   → $(code "https://$t.cloud89.localhost/ui/")"   test "$(code "https://$t.cloud89.localhost/ui/")" = 200
+  try "https://$t.cloud89.localhost/back/visits → $(code "https://$t.cloud89.localhost/back/visits")" test "$(code "https://$t.cloud89.localhost/back/visits")" = 200
+done
+
+echo "== Sauvegardes =="
+try "minuteur de sauvegarde actif ($(systemctl show cloud89-backup.timer -p NextElapseUSecRealtime --value))" \
+  systemctl is-active --quiet cloud89-backup.timer
+try "dernière sauvegarde automatique réussie" test "$(systemctl show cloud89-backup.service -p Result --value)" = success
+echo "  copies locales : $(ls /srv/cloud89/backups/*/ 2>/dev/null | grep -c '\.dump$')"
+
+echo "== Flux =="
+tests/test-flux.sh | tail -n 1
+
+echo "== Dernières actions du plan de contrôle =="
+tail -n 5 /srv/cloud89/logs/control-plane.log | cut -c1-150
