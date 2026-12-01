@@ -64,5 +64,5 @@ flock -w 120 9 || fail "plan de contrôle occupé"
 
 # --- Aiguillage : l'action "tenant-create" appelle la fonction "action_tenant_create" ---
 FN="action_${CMD//-/_}"
-[[ "$CMD" =~ ^[a-z-]+$ ]] && declare -F "$FN" >/dev/null || deny "action inconnue : $CMD"
+[[ "$CMD" =~ ^[a-z0-9-]+$ ]] && declare -F "$FN" >/dev/null || deny "action inconnue : $CMD"
 "$FN" "$@"
