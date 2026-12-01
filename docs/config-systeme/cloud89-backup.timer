@@ -1,0 +1,10 @@
+# Copie de /etc/systemd/system/cloud89-backup.timer
+[Unit]
+Description=Cloud89 : sauvegarde des bases toutes les 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

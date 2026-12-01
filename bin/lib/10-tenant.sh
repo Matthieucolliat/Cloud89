@@ -84,7 +84,7 @@ action_reconcile() {
   require_admin
   local net
   for net in $(docker network ls --filter label=cloud89.tenant --format '{{.Name}}'); do
-    connect_caddy "${net#cloud89-}"
+    connect_caddy "${net#cloud89-}"; write_tenant_route "${net#cloud89-}"
   done
   caddy_reload
   accept "Caddy rebranché sur tous les réseaux de tenants, routes rechargées"

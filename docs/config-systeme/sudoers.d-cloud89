@@ -1,0 +1,6 @@
+# Copie de /etc/sudoers.d/cloud89 (droits 440)
+# Endpoint SSH : un tenant ne peut lancer que la passerelle, sous l'identité de l'opérateur
+Defaults!/usr/local/bin/cloud89-gateway env_keep += "SSH_ORIGINAL_COMMAND"
+%cloud89-tenants ALL=(matt) NOPASSWD: /usr/local/bin/cloud89-gateway
+# Plan de contrôle : création des comptes de tenants
+matt ALL=(root) NOPASSWD: /usr/local/sbin/cloud89-account

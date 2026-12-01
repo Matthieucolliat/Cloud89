@@ -1,0 +1,8 @@
+# Copie de /etc/systemd/system/cloud89-backup.service
+[Unit]
+Description=Cloud89 : sauvegarde des bases des tenants
+
+[Service]
+Type=oneshot
+User=matt
+ExecStart=/usr/local/bin/cloud89 --as admin db-backup-all
