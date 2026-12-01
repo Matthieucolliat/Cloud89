@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# s3-as <tenant> <commande aws...> : lance l'AWS CLI avec l'identité S3 du tenant
+set -euo pipefail
+T="$1"; shift
+set -a
+. "/srv/cloud89/secrets/$T/s3.env"
+set +a
+export AWS_CONFIG_FILE="$(dirname "$(readlink -f "$0")")/aws-config"
+exec aws "$@"

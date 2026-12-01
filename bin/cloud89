@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# cloud89 — plan de contrôle de la plateforme Cloud89
+# Usage : cloud89 --as <identité> <action> [arguments]
+set -euo pipefail
+
+ROOT_DIR="$(dirname "$(dirname "$(readlink -f "$0")")")"
+STATE_DIR="/srv/cloud89"
+SECRETS_DIR="$STATE_DIR/secrets"
+LOG_FILE="$STATE_DIR/logs/control-plane.log"
+LOCK_FILE="$STATE_DIR/control-plane.lock"
+CADDY="cloud89-caddy"
+TENANT_RE='^[a-z0-9]{1,20}$'
+NAME_RE='^[a-z0-9-]{1,30}$'
+RESERVED="admin cloud89 s3 front storage paas"
+CALLER="?"; ACTION="?"; USAGE=""
+
+# --- Journal : une ligne par demande, quelle que soit l'issue ---
+log() {
+  printf '%s | qui=%s | quoi=%s | %s | %s\n' \
+    "$(date -Iseconds)" "$CALLER" "$ACTION" "$1" "$2" >> "$LOG_FILE"
+}
+accept() { log "ACCEPTÉ" "$1"; echo "OK : $1"; }
+deny()   { log "REFUSÉ" "$1"; echo "REFUSÉ : $1" >&2; exit 1; }
+fail()   { log "ÉCHEC" "$1"; echo "ÉCHEC : $1" >&2; exit 1; }
+trap 'log "ÉCHEC" "erreur inattendue (ligne $LINENO)"' ERR
+
+# --- Fonctions communes ---
+valid_tenant()  { [[ "$1" =~ $TENANT_RE ]]; }
+valid_name()    { [[ "$1" =~ $NAME_RE ]]; }
+tenant_exists() { docker network inspect "cloud89-$1" >/dev/null 2>&1; }
+require_admin() { [[ "$CALLER" == "admin" ]] || deny "action réservée à l'administrateur"; }
+garage()        { docker exec cloud89-garage /garage "$@" 2>/dev/null; }
+caddy_reload()  { docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; }
+
+# Résout "nom" ou "nom@tenant", et vérifie que le demandeur a le droit d'y toucher
+target() {
+  local arg="${1:-}"
+  R_NAME="${arg%@*}"
+  if [[ "$arg" == *@* ]]; then R_TENANT="${arg#*@}"; else R_TENANT="$CALLER"; fi
+  valid_name "$R_NAME"     || deny "nom de ressource invalide"
+  valid_tenant "$R_TENANT" || deny "nom de tenant invalide"
+  [[ "$CALLER" == "admin" || "$R_TENANT" == "$CALLER" ]] \
+    || deny "la ressource appartient à un autre tenant ($R_TENANT)"
+  tenant_exists "$R_TENANT" || deny "tenant inconnu : $R_TENANT"
+}
+
+# --- Chargement des services ---
+for lib in "$ROOT_DIR"/bin/lib/*.sh; do . "$lib"; done
+
+usage() { printf 'Usage : cloud89 --as <identité> <action> [arguments]\n%s' "$USAGE" >&2; exit 2; }
+
+# --- Identité et demande ---
+[[ "${1:-}" == "--as" && -n "${2:-}" && -n "${3:-}" ]] || usage
+CALLER="$2"; shift 2
+ACTION="$(printf '%s' "$*" | tr -c 'a-zA-Z0-9 @._:/-' '_')"
+CMD="$1"; shift
+
+if ! valid_tenant "$CALLER"; then CALLER="(invalide)"; deny "identité mal formée"; fi
+if [[ "$CALLER" != "admin" ]] && ! tenant_exists "$CALLER"; then deny "identité inconnue"; fi
+
+# --- Une demande à la fois ---
+exec 9>"$LOCK_FILE"
+flock -w 120 9 || fail "plan de contrôle occupé"
+
+# --- Aiguillage : l'action "tenant-create" appelle la fonction "action_tenant_create" ---
+FN="action_${CMD//-/_}"
+[[ "$CMD" =~ ^[a-z-]+$ ]] && declare -F "$FN" >/dev/null || deny "action inconnue : $CMD"
+"$FN" "$@"

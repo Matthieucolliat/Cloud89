@@ -1,0 +1,8 @@
+[default]
+region = garage
+endpoint_url = https://s3.cloud89.localhost
+ca_bundle = /etc/ssl/certs/ca-certificates.crt
+request_checksum_calculation = when_required
+response_checksum_validation = when_required
+s3 =
+    addressing_style = path
