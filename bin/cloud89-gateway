@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# cloud89-gateway — endpoint SSH des tenants : l'identité vient du compte SSH, jamais de la demande
+set -euo pipefail
+WHO="${SUDO_USER:-}"
+[[ "$WHO" =~ ^[a-z0-9]{1,20}$ && "$WHO" != admin ]] || { echo "REFUSÉ : identité SSH invalide" >&2; exit 1; }
+read -r -a ARGS <<< "${SSH_ORIGINAL_COMMAND:-}"
+(( ${#ARGS[@]} > 0 )) || { echo "Usage : ssh $WHO@cloud89 <action> [arguments]" >&2; exit 2; }
+exec /usr/local/bin/cloud89 --as "$WHO" "${ARGS[@]}"

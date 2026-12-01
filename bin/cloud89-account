@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# cloud89-account — crée le compte SSH d'un tenant et installe sa clé publique (exécuté en root)
+set -euo pipefail
+T="${1:-}"
+[[ "$T" =~ ^[a-z0-9]{1,20}$ && "$T" != admin ]] || { echo "tenant invalide" >&2; exit 1; }
+KEY="$(head -c 4096 | head -n 1)"
+[[ "$KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [[:print:]]*)?$ ]] || { echo "clé publique ed25519 invalide" >&2; exit 1; }
+getent group cloud89-tenants >/dev/null || groupadd --system cloud89-tenants
+if id "$T" >/dev/null 2>&1; then
+  id -nG "$T" | grep -qw cloud89-tenants || { echo "$T est un compte système, pas un tenant" >&2; exit 1; }
+else
+  useradd --no-create-home --home-dir / --shell /bin/sh --groups cloud89-tenants "$T"
+  usermod -p '*' "$T"
+fi
+install -d -m 755 /etc/ssh/cloud89-keys
+printf '%s\n' "$KEY" > "/etc/ssh/cloud89-keys/$T"
+chmod 644 "/etc/ssh/cloud89-keys/$T"

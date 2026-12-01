@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# c89 — CLI du client Cloud89 : transmet la demande à l'endpoint SSH, avec la clé du tenant
+# Usage : c89 <tenant> <action> [arguments]   (l'entrée standard est transmise : archive, image…)
+set -euo pipefail
+T="$1"; shift
+exec ssh -i "$HOME/clients/$T" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -- \
+  "$T@${CLOUD89_HOST:-localhost}" "$@"
