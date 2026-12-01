@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front du tenant — Cloud89</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  button { margin: 4px 4px 4px 0; padding: 8px 12px; }
+  pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; min-height: 4em; }
+</style>
+</head>
+<body>
+<h1>Front de <span id="tenant"></span></h1>
+<p>Page statique servie par le front mutualisé (NGINX). Les boutons appellent le back du tenant sur <code>/back/</code>.</p>
+<button data-path="instance">Quelle instance ?</button>
+<button data-path="db">Écrire et relire en base</button>
+<button data-path="visits">Visites totales</button>
+<button data-path="s3">Écrire et relire dans S3</button>
+<button data-path="crash">Tuer l'instance</button>
+<pre id="sortie">…</pre>
+<script>
+  document.getElementById('tenant').textContent = location.hostname.split('.')[0];
+  document.querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
+    const out = document.getElementById('sortie');
+    try {
+      const r = await fetch('/back/' + b.dataset.path, { cache: 'no-store' });
+      out.textContent = r.status + '\n' + await r.text();
+    } catch (e) { out.textContent = 'Erreur : ' + e.message; }
+  }));
+</script>
+</body>
+</html>
