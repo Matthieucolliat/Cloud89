@@ -16,10 +16,10 @@ je vérifiais le résultat et je remontais les erreurs.
 | Endpoint SSH | moi pour le besoin (endpoint vu en cours) ; l'IA a proposé SSH et `ForceCommand` | moi : déploiement, tests de refus (shell, tunnel, clé d'un autre tenant), repérage du problème du `--as` |
 | Durcissement des conteneurs | proposé par l'IA | moi : mise en place, diagnostic de Garage après `cap_drop: ALL` |
 | Plan de contrôle (code de `bin/`) | écrit par l'IA | moi : exécution, tests, signalement des bugs (liste blanche, `trap EXIT`, certificat de Node) |
-| Sauvegarde et restauration | avec l'IA (`pg_dump`, bucket séparé, minuteur de 15 min) | moi : mise en place, restauration chronométrée (2,6 s) |
+| Sauvegarde et restauration | moi (`pg_dump`, bucket séparé, minuteur de 15 min) | moi : mise en place, restauration chronométrée (2,6 s) |
 | Redimensionnement et mesures | avec l'IA | moi : mesures pgbench (856 → 3 843 TPS), interruptions mesurées |
 | Tests et outils (`test-flux.sh`, `cloud89-status`, sonde) | écrits par l'IA | moi : exécution et mesures |
-| Images (Dockerfile multi-étapes, version naïve, digests) | écrits par l'IA | moi : construction, comparaison (265 Mo contre 1,66 Go), contrôle des secrets |
+| Images (Dockerfile multi-étapes, version naïve, digests) | moi | moi : construction, comparaison (265 Mo contre 1,66 Go), contrôle des secrets |
 | Application de démonstration | générée par l'IA, comme la fiche l'autorise | moi : déploiement |
 | Documents et diaporama | premiers jets de l'IA | moi : relecture, mesures, corrections |
 
